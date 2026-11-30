@@ -11,24 +11,59 @@ const Contact = () => {
     phone: '',
     message: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('문의가 접수되었습니다. 빠른 시일 내에 연락드리겠습니다.');
-    setFormData({
-      date: '',
-      eventType: '',
-      guestCount: '',
-      region: '',
-      name: '',
-      phone: '',
-      message: '',
-    });
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: 'd5f9eb38-1245-40ca-9d29-31722f8ecdc4',
+          subject: `[더라엘파티 홈페이지 문의] ${formData.name}님 (${formData.eventType})`,
+          from_name: '더라엘파티 홈페이지',
+          행사예정일: formData.date,
+          행사종류: formData.eventType,
+          예상인원: `${formData.guestCount}명`,
+          희망지역: formData.region,
+          성함: formData.name,
+          연락처: formData.phone,
+          추가요청사항: formData.message || '없음',
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert('문의가 접수되었습니다. 빠른 시일 내에 연락드리겠습니다.');
+        setFormData({
+          date: '',
+          eventType: '',
+          guestCount: '',
+          region: '',
+          name: '',
+          phone: '',
+          message: '',
+        });
+      } else {
+        alert('전송 중 오류가 발생했습니다. 전화(010-3046-7773)로 문의해 주세요.');
+      }
+    } catch (error) {
+      alert('네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputClasses =
@@ -63,10 +98,7 @@ const Contact = () => {
         {/* Content Grid */}
         <div className="grid lg:grid-cols-3 gap-10 lg:gap-14">
           {/* Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-2 space-y-5"
-          >
+          <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-5">
             <div className="grid sm:grid-cols-2 gap-5">
               {/* 행사 예정일 */}
               <div>
@@ -189,10 +221,11 @@ const Contact = () => {
             {/* Submit */}
             <button
               type="submit"
-              className="w-full bg-gold text-white py-4 rounded-xl text-lg font-semibold hover:bg-gold-dark transition flex items-center justify-center gap-2"
+              disabled={isSubmitting}
+              className="w-full bg-gold text-white py-4 rounded-xl text-lg font-semibold hover:bg-gold-dark transition flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <Send className="w-5 h-5" />
-              문의 접수하기
+              {isSubmitting ? '전송 중...' : '문의 접수하기'}
             </button>
           </form>
 
@@ -216,7 +249,7 @@ const Contact = () => {
                 <div>
                   <p className="text-sm font-medium text-brown-dark">전화</p>
                   <a
-                    href="tel:02-1234-5678"
+                    href="tel:010-3046-7773"
                     className="text-sm text-brown/70 hover:text-gold transition"
                   >
                     010-3046-7773
@@ -229,7 +262,7 @@ const Contact = () => {
                 <div>
                   <p className="text-sm font-medium text-brown-dark">이메일</p>
                   <a
-                    href="mailto:info@jungdam.co.kr"
+                    href="mailto:raelparty@gmail.com"
                     className="text-sm text-brown/70 hover:text-gold transition"
                   >
                     raelparty@gmail.com

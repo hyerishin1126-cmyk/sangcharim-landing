@@ -16,7 +16,7 @@ const FloatingBar = () => {
         <div className="flex items-center gap-2.5 px-3 py-2.5 max-w-lg mx-auto">
           {/* Phone Button */}
           <a
-            href="tel:02-1234-5678"
+            href="tel:010-3046-7773"
             className="flex-1 flex items-center justify-center gap-2 bg-[#4A3F35] text-white rounded-xl py-3 px-3 font-semibold text-sm transition-all hover:bg-[#3A3028] active:scale-[0.98] shadow-sm"
           >
             <Phone className="w-4 h-4 text-[#E8D5A8]" />
