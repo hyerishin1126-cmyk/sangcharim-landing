@@ -1,95 +1,44 @@
-// 카테고리별 항목을 자동 생성하는 도우미 함수 (id와 이미지 경로 자동 매칭)
-const createItems = (startId, category, prefix, iconType, themeColor, fallbackBg, list) =>
-  list.map((item, idx) => ({
-    id: startId + idx,
-    category,
-    title: item.title,
-    desc: item.desc,
-    badge: item.badge,
-    tags: item.tags,
-    src: `/images/portfolio/${prefix}-${String(idx + 1).padStart(2, '0')}.jpg`,
-    themeColor,
-    fallbackBg,
-    iconType,
-  }));
+// 등급별 20개 항목 자동 생성 함수
+const createGradeItems = ({
+  startId,
+  category,
+  subCategory,
+  folder,
+  count = 20,
+  titlePrefix,
+  defaultDesc,
+  defaultTags,
+  themeColor,
+  fallbackBg,
+  iconType,
+  customItems = {},
+}) =>
+  Array.from({ length: count }, (_, idx) => {
+    const num = idx + 1;
+    const padded = String(num).padStart(2, '0');
+    const custom = customItems[num] || {};
 
-// 1. 돌잔치 전통 (20개: trad-01.jpg ~ trad-20.jpg)
-const traditionalList = [
-  { title: '전통 자수 돌상 [궁중 온유]', desc: '궁중 모란도 병풍과 정갈한 놋그릇, 수놓은 색동 비단 보자기로 첫돌의 무병장수를 기원하는 최고급 전통 상차림입니다.', badge: 'BEST 전통', tags: ['돌잡이 용품', '전통 유기', '모란 병풍'] },
-  { title: '전통 입식 돌상 [가온 누리]', desc: '호텔 및 전문 연회장에 최적화된 하이엔드 입식 돌상으로 화사한 파스텔톤 보자기와 생화가 어우러집니다.', badge: '호텔 출장', tags: ['입식 테이블', '전통 돌잡이 12종', '고급 실크 자수'] },
-  { title: '전통 돌상 테마 03', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 04', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 05', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 06', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 07', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 08', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 09', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 10', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 11', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 12', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 13', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 14', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 15', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 16', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 17', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 18', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 19', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '전통 돌상 테마 20', desc: '상차림 설명을 입력해 주세요.', badge: '전통 추천', tags: ['태그1', '태그2', '태그3'] },
-];
+    return {
+      id: startId + idx,
+      category,
+      subCategory,
+      title: custom.title || `${titlePrefix} ${padded}`,
+      desc: custom.desc || defaultDesc,
+      badge: custom.badge || subCategory,
+      tags: custom.tags || defaultTags,
+      src: `/images/portfolio/${folder}/${padded}.jpg`,
+      themeColor,
+      fallbackBg,
+      iconType,
+    };
+  });
 
-// 2. 돌잔치 현대 (20개: modern-01.jpg ~ modern-20.jpg)
-const modernList = [
-  { title: '모던 가든 돌상 [달빛 포레스트]', desc: '은은한 웜베이지 린넨과 화이트 생화 장식, 미니멀한 우드 트레이로 세련된 분위기를 연출하는 현대식 돌상입니다.', badge: '인기 모던', tags: ['내추럴 생화', '아크릴 네임택', '모던 케이크 스탠드'] },
-  { title: '화이트 블라썸 돌상 [클라우드 나인]', desc: '순백의 미학과 소프트 골드 악센트로 화사하고 밝은 사진이 완성되는 소규모 가족 연회 맞춤 돌상입니다.', badge: '소규모 추천', tags: ['소프트 골드', '감성 벌룬 옵션', '커스텀 네이밍'] },
-  { title: '테라스 & 야외 가든 돌상 [선샤인 브리즈]', desc: '야외 테라스, 한옥 마당, 글래스하우스에 어울리는 내추럴 우드와 야외 채광 특화 포토제닉 상차림입니다.', badge: '야외 행사', tags: ['원목 아치', '자연광 특화 세팅', '패브릭 드레이핑'] },
-  { title: '현대 돌상 테마 04', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 05', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 06', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 07', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 08', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 09', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 10', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 11', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 12', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 13', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 14', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 15', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 16', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 17', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 18', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 19', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '현대 돌상 테마 20', desc: '상차림 설명을 입력해 주세요.', badge: '모던 추천', tags: ['태그1', '태그2', '태그3'] },
-];
-
-// 3. 생신연 (20개: birthday-01.jpg ~ birthday-20.jpg)
-const birthdayList = [
-  { title: '환갑 헌수 상차림 [만수무강]', desc: '부모님의 뜻깊은 예순 번째 생신을 기리며 정갈한 생화와 유기 제철 과일, 헌수주 세트로 격조를 높였습니다.', badge: '환갑 추천', tags: ['헌수주 세트', '유기 놋그릇', '자수 보자기'] },
-  { title: '칠순·고희연 상차림 [수복강녕]', desc: '은은한 골드빛 자수 현수막과 풍성한 연출로 어르신의 건강과 장수를 축원하는 프리미엄 연회상입니다.', badge: '칠순 대표', tags: ['고희 현수막', '생화 센터피스', '프리미엄 세팅'] },
-  { title: '팔순·산수연 상차림 [송구영신]', desc: '깊은 감사의 마음을 담아 십장생도 병풍과 전통 유기로 기품 있게 연출한 생신연 상차림입니다.', badge: '팔순 헌정', tags: ['십장생 병풍', '헌수 잔치 소품', '고급 목기 소반'] },
-  { title: '소규모 프라이빗 다이닝 룸 상차림', desc: '호텔 일식당, 중식당, 한정식 VIP 룸 등 10인~20인 소규모 가족 모임 공간에 최적화된 콤팩트 프리미엄 상차림입니다.', badge: '룸 맞춤', tags: ['10~20인 룸 최적화', '미니멀 병풍', '골드 네임택'] },
-  { title: '생신연 테마 05', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 06', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 07', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 08', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 09', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 10', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 11', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 12', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 13', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 14', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 15', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 16', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 17', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 18', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 19', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-  { title: '생신연 테마 20', desc: '상차림 설명을 입력해 주세요.', badge: '생신연 추천', tags: ['태그1', '태그2', '태그3'] },
-];
-
-// 4. 소품·옵션 (기존 3개 유지)
+// 기존 소품·옵션 3개 유지
 const propsItems = [
   {
-    id: 61,
+    id: 161,
     category: '소품·옵션',
+    subCategory: null,
     title: '궁중 전통 돌잡이 용품 12종 세트',
     desc: '마패, 엽전, 붓, 벼루, 오색실, 활과 화살 등 천연 목재와 비단으로 장인이 정성껏 제작한 전통 돌잡이 소품입니다.',
     themeColor: 'from-[#998162] to-[#63523B]',
@@ -100,8 +49,9 @@ const propsItems = [
     iconType: 'props',
   },
   {
-    id: 62,
+    id: 162,
     category: '소품·옵션',
+    subCategory: null,
     title: '전통 유기 소반 & 실크 보자기 포장',
     desc: '은은한 광택의 안성 방짜유기와 명주 비단 보자기로 감싼 떡·다과 세팅으로 상차림의 품격을 한 층 높여드립니다.',
     themeColor: 'from-[#8E7859] to-[#594934]',
@@ -112,8 +62,9 @@ const propsItems = [
     iconType: 'props',
   },
   {
-    id: 63,
+    id: 163,
     category: '소품·옵션',
+    subCategory: null,
     title: '계절 맞춤 프리미엄 생화 스타일링',
     desc: '당일 새벽 꽃시장에서 공수한 신선한 계절 생화로 전문 플로리스트가 상차림 테마에 맞춰 풍성하게 연출합니다.',
     themeColor: 'from-[#A89885] to-[#706454]',
@@ -126,10 +77,130 @@ const propsItems = [
 ];
 
 export const galleryItems = [
-  ...createItems(1, '돌잔치 전통', 'trad', 'traditional', 'from-[#8C6D46] to-[#5C4527]', 'linear-gradient(135deg, #F5EBE1 0%, #E6D5C3 100%)', traditionalList),
-  ...createItems(21, '돌잔치 현대', 'modern', 'modern', 'from-[#A69B89] to-[#736B5E]', 'linear-gradient(135deg, #F7F5F0 0%, #E8E3DA 100%)', modernList),
-  ...createItems(41, '생신연', 'birthday', 'jubilee', 'from-[#8F7757] to-[#5E4C33]', 'linear-gradient(135deg, #F3ECE2 0%, #DFD3C3 100%)', birthdayList),
+  // 1. 돌잔치 전통 - 베이직 (20개: trad-basic/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 1,
+    category: '돌잔치 전통',
+    subCategory: '베이직',
+    folder: 'trad-basic',
+    titlePrefix: '전통 베이직 돌상',
+    defaultDesc: '단아하고 정갈한 전통 기물과 보자기로 첫돌의 의미를 담은 실속형 전통 상차림입니다.',
+    defaultTags: ['전통 베이직', '돌잡이 용품', '전통 기물'],
+    themeColor: 'from-[#8C6D46] to-[#5C4527]',
+    fallbackBg: 'linear-gradient(135deg, #F5EBE1 0%, #E6D5C3 100%)',
+    iconType: 'traditional',
+    customItems: {
+      // 특정 번호만 제목/설명을 바꾸고 싶을 때 아래처럼 추가하세요
+      // 1: { title: '전통 베이직 [궁중 온유]', desc: '설명 입력', tags: ['태그1', '태그2'] },
+    },
+  }),
+
+  // 2. 돌잔치 전통 - 스탠다드 (20개: trad-standard/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 21,
+    category: '돌잔치 전통',
+    subCategory: '스탠다드',
+    folder: 'trad-standard',
+    titlePrefix: '전통 스탠다드 돌상',
+    defaultDesc: '풍성한 전통 소품과 고급 병풍, 화사한 포인트 연출이 어우러진 인기 전통 상차림입니다.',
+    defaultTags: ['전통 스탠다드', '고급 병풍', '전통 유기'],
+    themeColor: 'from-[#9A7A50] to-[#654E30]',
+    fallbackBg: 'linear-gradient(135deg, #F7EFE5 0%, #E5D7C6 100%)',
+    iconType: 'traditional',
+  }),
+
+  // 3. 돌잔치 전통 - 프리미엄 (20개: trad-premium/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 41,
+    category: '돌잔치 전통',
+    subCategory: '프리미엄',
+    folder: 'trad-premium',
+    titlePrefix: '전통 프리미엄 돌상',
+    defaultDesc: '호텔 및 전문 연회장에 최적화된 하이엔드 전통 상차림으로 격조 높은 분위기를 완성합니다.',
+    defaultTags: ['전통 프리미엄', '호텔 출장', '고급 실크 자수'],
+    themeColor: 'from-[#A38760] to-[#6E5A3D]',
+    fallbackBg: 'linear-gradient(135deg, #F9F4EC 0%, #E5DDD0 100%)',
+    iconType: 'traditional',
+  }),
+
+  // 4. 돌잔치 현대 - 베이직 (20개: modern-basic/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 61,
+    category: '돌잔치 현대',
+    subCategory: '베이직',
+    folder: 'modern-basic',
+    titlePrefix: '현대 베이직 돌상',
+    defaultDesc: '은은한 웜베이지 린넨과 미니멀한 오브제로 세련되게 완성하는 현대식 베이직 돌상입니다.',
+    defaultTags: ['현대 베이직', '미니멀 세팅', '감성 돌상'],
+    themeColor: 'from-[#A69B89] to-[#736B5E]',
+    fallbackBg: 'linear-gradient(135deg, #F7F5F0 0%, #E8E3DA 100%)',
+    iconType: 'modern',
+  }),
+
+  // 5. 돌잔치 현대 - 스탠다드 (20개: modern-standard/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 81,
+    category: '돌잔치 현대',
+    subCategory: '스탠다드',
+    folder: 'modern-standard',
+    titlePrefix: '현대 스탠다드 돌상',
+    defaultDesc: '풍성한 플라워 장식과 감각적인 컬러 매치로 화사한 사진이 완성되는 현대식 스탠다드 돌상입니다.',
+    defaultTags: ['현대 스탠다드', '플라워 연출', '포토제닉'],
+    themeColor: 'from-[#B3A694] to-[#7D7364]',
+    fallbackBg: 'linear-gradient(135deg, #FCFAF6 0%, #EBE5DB 100%)',
+    iconType: 'modern',
+  }),
+
+  // 6. 생신연 - 베이직 (20개: birthday-basic/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 101,
+    category: '생신연',
+    subCategory: '베이직',
+    folder: 'birthday-basic',
+    titlePrefix: '생신연 베이직 상차림',
+    defaultDesc: '소규모 가족 모임과 프라이빗 룸에 깔끔하게 어우러지는 정갈한 생신연 베이직 상차림입니다.',
+    defaultTags: ['생신연 베이직', '소규모 맞춤', '환갑·칠순'],
+    themeColor: 'from-[#8F7757] to-[#5E4C33]',
+    fallbackBg: 'linear-gradient(135deg, #F3ECE2 0%, #DFD3C3 100%)',
+    iconType: 'jubilee',
+  }),
+
+  // 7. 생신연 - 스탠다드 (20개: birthday-standard/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 121,
+    category: '생신연',
+    subCategory: '스탠다드',
+    folder: 'birthday-standard',
+    titlePrefix: '생신연 스탠다드 상차림',
+    defaultDesc: '부모님의 건강과 장수를 기원하며 품격 있는 병풍과 헌수 소품으로 채운 스탠다드 생신연 상차림입니다.',
+    defaultTags: ['생신연 스탠다드', '헌수 소품', '칠순·팔순'],
+    themeColor: 'from-[#9C8262] to-[#63513C]',
+    fallbackBg: 'linear-gradient(135deg, #F6EFE6 0%, #E3D7C7 100%)',
+    iconType: 'jubilee',
+  }),
+
+  // 8. 생신연 - 프리미엄 (20개: birthday-premium/01.jpg ~ 20.jpg)
+  ...createGradeItems({
+    startId: 141,
+    category: '생신연',
+    subCategory: '프리미엄',
+    folder: 'birthday-premium',
+    titlePrefix: '생신연 프리미엄 상차림',
+    defaultDesc: '호텔 연회장 및 대규모 가족 행사에 어울리는 최고급 생화와 전통 기물의 프리미엄 생신연 상차림입니다.',
+    defaultTags: ['생신연 프리미엄', '호텔 연회', '고급 생화'],
+    themeColor: 'from-[#826A4A] to-[#4F3E28]',
+    fallbackBg: 'linear-gradient(135deg, #F4ECE1 0%, #DDD1BF 100%)',
+    iconType: 'jubilee',
+  }),
+
+  // 9. 소품·옵션
   ...propsItems,
 ];
 
 export const categories = ['전체', '돌잔치 전통', '돌잔치 현대', '생신연', '소품·옵션'];
+
+export const subCategories = {
+  '돌잔치 전통': ['전체', '베이직', '스탠다드', '프리미엄'],
+  '돌잔치 현대': ['전체', '베이직', '스탠다드'],
+  '생신연': ['전체', '베이직', '스탠다드', '프리미엄'],
+};

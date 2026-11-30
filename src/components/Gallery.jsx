@@ -11,12 +11,12 @@ import {
   Check,
   Calendar,
 } from 'lucide-react';
-import { galleryItems, categories } from '../data/galleryData';
+import { galleryItems, categories, subCategories } from '../data/galleryData';
 
 // 한 번에 보여줄 상차림 개수 (원하는 숫자로 변경 가능: 6, 9, 12 등)
 const ITEMS_PER_PAGE = 6;
 
-// 테마별 한국적 일러스트 SVG 그래픽 (이미지 로드 중이거나 오프라인일 때도 완벽히 단아한 화면을 보장)
+// 테마별 한국적 일러스트 SVG 그래픽
 function TraditionalPattern({ type }) {
   if (type === 'traditional') {
     return (
@@ -48,14 +48,24 @@ function TraditionalPattern({ type }) {
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState('전체');
+  const [activeSubCategory, setActiveSubCategory] = useState('전체');
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [imageErrors, setImageErrors] = useState({});
 
+  const currentSubCategories = subCategories[activeCategory] || null;
+
   const filteredItems = useMemo(() => {
-    if (activeCategory === '전체') return galleryItems;
-    return galleryItems.filter((item) => item.category === activeCategory);
-  }, [activeCategory]);
+    return galleryItems.filter((item) => {
+      if (activeCategory !== '전체' && item.category !== activeCategory) {
+        return false;
+      }
+      if (activeSubCategory !== '전체' && item.subCategory !== activeSubCategory) {
+        return false;
+      }
+      return true;
+    });
+  }, [activeCategory, activeSubCategory]);
 
   const visibleItems = useMemo(() => {
     return filteredItems.slice(0, visibleCount);
@@ -65,7 +75,15 @@ export default function Gallery() {
 
   const handleCategoryChange = (cat) => {
     setActiveCategory(cat);
+    setActiveSubCategory('전체');
     setVisibleCount(ITEMS_PER_PAGE);
+    setSelectedImageIndex(null);
+  };
+
+  const handleSubCategoryChange = (sub) => {
+    setActiveSubCategory(sub);
+    setVisibleCount(ITEMS_PER_PAGE);
+    setSelectedImageIndex(null);
   };
 
   const handleLoadMore = () => {
@@ -121,7 +139,8 @@ export default function Gallery() {
     setImageErrors((prev) => ({ ...prev, [id]: true }));
   };
 
-  const selectedItem = selectedImageIndex !== null ? filteredItems[selectedImageIndex] : null;
+  const selectedItem =
+    selectedImageIndex !== null ? filteredItems[selectedImageIndex] : null;
 
   return (
     <section id="portfolio" className="py-20 md:py-28 bg-[#FFFEF5] relative">
@@ -143,9 +162,9 @@ export default function Gallery() {
           </p>
         </div>
 
-        {/* Category Filter Tabs (모바일 수평 스크롤 지원) */}
-        <div className="mb-10 sm:mb-14 flex justify-center">
-          <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-3 px-2 max-w-full scrollbar-none scroll-smooth">
+        {/* 1차 Category Filter Tabs */}
+        <div className="mb-4 flex justify-center">
+          <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 px-2 max-w-full scrollbar-none scroll-smooth">
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
               return (
@@ -168,10 +187,43 @@ export default function Gallery() {
           </div>
         </div>
 
-        {/* Masonry / Grid Gallery */}
+        {/* 2차 SubCategory (등급) Filter Tabs */}
+        {currentSubCategories && (
+          <div className="mb-10 sm:mb-12 flex justify-center">
+            <div className="inline-flex flex-wrap justify-center gap-2 px-3 py-2 rounded-2xl bg-[#F7F1E6] border border-[#E8DCC9]/70">
+              {currentSubCategories.map((sub) => {
+                const isSubActive = activeSubCategory === sub;
+                return (
+                  <button
+                    key={sub}
+                    onClick={() => handleSubCategoryChange(sub)}
+                    className={`
+                      whitespace-nowrap px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200
+                      ${
+                        isSubActive
+                          ? 'bg-[#3A3028] text-white shadow-sm'
+                          : 'text-[#6B5B4B] hover:bg-white/80 hover:text-[#3A3028]'
+                      }
+                    `}
+                  >
+                    {sub}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 2차 탭이 없을 때 여백 유지 */}
+        {!currentSubCategories && <div className="mb-8 sm:mb-10" />}
+
+        {/* Grid Gallery */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {visibleItems.map((item, index) => {
             const hasError = imageErrors[item.id];
+            const categoryLabel = item.subCategory
+              ? `${item.category} · ${item.subCategory}`
+              : item.category;
 
             return (
               <div
@@ -194,12 +246,11 @@ export default function Gallery() {
                     />
                   )}
 
-                  {/* Fallback Graphic (이미지 에러 시 또는 배경 패턴) */}
                   {hasError && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                       <TraditionalPattern type={item.iconType} />
                       <span className="mt-2 text-xs font-serif-kr text-[#6B5B4B] tracking-widest font-medium">
-                        {item.category}
+                        {categoryLabel}
                       </span>
                     </div>
                   )}
@@ -225,7 +276,7 @@ export default function Gallery() {
                 <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between bg-white">
                   <div>
                     <span className="text-[11px] font-semibold text-[#A8874A] tracking-wider uppercase">
-                      {item.category}
+                      {categoryLabel}
                     </span>
                     <h3 className="text-lg font-bold text-[#3A3028] mt-1 group-hover:text-[#A8874A] transition-colors font-serif-kr">
                       {item.title}
@@ -287,9 +338,7 @@ export default function Gallery() {
         )}
       </div>
 
-      {/* =========================================================================
-          Lightbox Modal (z-[100]으로 최상위 보장 및 정중앙 배치)
-          ========================================================================= */}
+      {/* Lightbox Modal */}
       {selectedItem && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in"
@@ -337,7 +386,9 @@ export default function Gallery() {
 
               <div className="absolute top-4 left-4">
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#C9A96E] text-white shadow-md">
-                  {selectedItem.category}
+                  {selectedItem.subCategory
+                    ? `${selectedItem.category} · ${selectedItem.subCategory}`
+                    : selectedItem.category}
                 </span>
               </div>
 
