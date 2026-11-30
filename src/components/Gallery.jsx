@@ -1,6 +1,20 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { ZoomIn, X, ChevronLeft, ChevronRight, Sparkles, Tag, Check, Calendar } from 'lucide-react';
+import {
+  ZoomIn,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
+  Tag,
+  Check,
+  Calendar,
+} from 'lucide-react';
 import { galleryItems, categories } from '../data/galleryData';
+
+// 한 번에 보여줄 상차림 개수 (원하는 숫자로 변경 가능: 6, 9, 12 등)
+const ITEMS_PER_PAGE = 6;
 
 // 테마별 한국적 일러스트 SVG 그래픽 (이미지 로드 중이거나 오프라인일 때도 완벽히 단아한 화면을 보장)
 function TraditionalPattern({ type }) {
@@ -34,6 +48,7 @@ function TraditionalPattern({ type }) {
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState('전체');
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [imageErrors, setImageErrors] = useState({});
 
@@ -41,6 +56,27 @@ export default function Gallery() {
     if (activeCategory === '전체') return galleryItems;
     return galleryItems.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
+
+  const visibleItems = useMemo(() => {
+    return filteredItems.slice(0, visibleCount);
+  }, [filteredItems, visibleCount]);
+
+  const hasMore = visibleCount < filteredItems.length;
+
+  const handleCategoryChange = (cat) => {
+    setActiveCategory(cat);
+    setVisibleCount(ITEMS_PER_PAGE);
+  };
+
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => prev + ITEMS_PER_PAGE);
+  };
+
+  const handleCollapse = () => {
+    setVisibleCount(ITEMS_PER_PAGE);
+    const el = document.getElementById('portfolio');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const openLightbox = useCallback((index) => {
     setSelectedImageIndex(index);
@@ -115,7 +151,7 @@ export default function Gallery() {
               return (
                 <button
                   key={cat}
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => handleCategoryChange(cat)}
                   className={`
                     whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 shrink-0
                     ${
@@ -134,7 +170,7 @@ export default function Gallery() {
 
         {/* Masonry / Grid Gallery */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-          {filteredItems.map((item, index) => {
+          {visibleItems.map((item, index) => {
             const hasError = imageErrors[item.id];
 
             return (
@@ -215,6 +251,33 @@ export default function Gallery() {
             );
           })}
         </div>
+
+        {/* 더 보기 / 접기 버튼 */}
+        {filteredItems.length > ITEMS_PER_PAGE && (
+          <div className="mt-12 flex justify-center">
+            {hasMore ? (
+              <button
+                type="button"
+                onClick={handleLoadMore}
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white border border-[#C9A96E] text-[#6B5B4B] hover:bg-[#C9A96E] hover:text-white font-semibold text-sm shadow-sm transition-all duration-300 active:scale-95"
+              >
+                <span>
+                  상차림 더 보기 ({visibleItems.length} / {filteredItems.length})
+                </span>
+                <ChevronDown className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCollapse}
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#F0E6D6]/70 border border-[#E8DCC9] text-[#6B5B4B] hover:bg-[#F0E6D6] hover:text-[#3A3028] font-semibold text-sm transition-all duration-300 active:scale-95"
+              >
+                <span>접기</span>
+                <ChevronUp className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Empty state safeguard */}
         {filteredItems.length === 0 && (
